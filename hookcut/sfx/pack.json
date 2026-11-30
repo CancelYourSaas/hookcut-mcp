@@ -1,0 +1,104 @@
+{
+ "whoosh": {
+  "id": "whoosh_fast/crisp",
+  "dur": 0.6,
+  "onset": 0.019,
+  "peak": 0.221
+ },
+ "whip": {
+  "id": "whoosh_fast/whip",
+  "dur": 0.91,
+  "onset": 0.005,
+  "peak": 0.116
+ },
+ "zoom": {
+  "id": "whoosh_fast/reverse",
+  "dur": 0.768,
+  "onset": 0.029,
+  "peak": 0.294
+ },
+ "swoosh_in": {
+  "id": "swoosh/in",
+  "dur": 1.109,
+  "onset": 0.08,
+  "peak": 0.851
+ },
+ "big_whoosh": {
+  "id": "whoosh_big/thump",
+  "dur": 1.03,
+  "onset": 0.046,
+  "peak": 0.138
+ },
+ "glitch": {
+  "id": "glitch/hit",
+  "dur": 0.34,
+  "onset": 0.0,
+  "peak": 0.252
+ },
+ "hit": {
+  "id": "cut_hit/punch",
+  "dur": 0.282,
+  "onset": 0.0,
+  "peak": 0.058
+ },
+ "impact": {
+  "id": "pro_impact/short",
+  "dur": 0.667,
+  "onset": 0.0,
+  "peak": 0.181
+ },
+ "boom": {
+  "id": "pro_sub_drop/quick",
+  "dur": 1.0,
+  "onset": 0.0,
+  "peak": 0.249
+ },
+ "pop": {
+  "id": "ui_pop/soft",
+  "dur": 0.18,
+  "onset": 0.003,
+  "peak": 0.042
+ },
+ "pop2": {
+  "id": "pro_pop/thup",
+  "dur": 0.099,
+  "onset": 0.0,
+  "peak": 0.004
+ },
+ "shutter": {
+  "id": "shutter/dslr",
+  "dur": 0.242,
+  "onset": 0.001,
+  "peak": 0.042
+ },
+ "riser": {
+  "id": "riser/dark",
+  "dur": 0.951,
+  "onset": 0.135,
+  "peak": 0.697
+ },
+ "downlifter": {
+  "id": "downlifter/tape",
+  "dur": 1.63,
+  "onset": 0.004,
+  "peak": 0.103
+ },
+ "ding": {
+  "id": "pro_notify/ding_2045",
+  "dur": 0.36,
+  "onset": 0.0,
+  "peak": 0.005
+ },
+ "scratch": {
+  "id": "record/scratch",
+  "dur": 1.046,
+  "onset": 0.05,
+  "peak": 0.817
+ },
+ "click": {
+  "id": "pro_click/snap",
+  "dur": 0.047,
+  "onset": 0.001,
+  "peak": 0.004
+ }
+}

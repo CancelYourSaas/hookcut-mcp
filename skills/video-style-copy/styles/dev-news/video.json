@@ -1,0 +1,15 @@
+{
+  "title": "Pocketpilot, an example news short",
+  "theme": "dev-news-look.json",
+  "size": "shorts",
+  "language": "en",
+  "voice": "am_fenrir",
+  "pace": 1.12,
+  "music": { "volume": 0.3 },
+  "captions": false,
+  "camera": "still",
+  "watermark": false,
+  "transition": "cut",
+  "cover": "hook@0",
+  "defaults": "0.6"
+}

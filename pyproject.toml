@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hookcut-mcp"
+version = "0.1.0"
+description = "MCP server that turns long videos into branded, captioned vertical shorts. Your AI picks the moments."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "mcp>=2.3,<3",
+    "faster-whisper>=1.1",
+    "opencv-python-headless>=4.9",
+    "numpy",
+]
+
+[project.scripts]
+hookcut-mcp = "hookcut.server:main"
+
+[tool.setuptools]
+packages = ["hookcut"]
+
+[tool.setuptools.package-data]
+hookcut = ["*.onnx", "fonts/*", "sfx/*"]
+
+[dependency-groups]
+dev = ["pytest"]

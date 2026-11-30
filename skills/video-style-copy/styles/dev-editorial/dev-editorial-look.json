@@ -1,0 +1,22 @@
+{
+  "extends": "editorial",
+  "name": "dev-editorial",
+  "dark": false,
+  "bg": "#efe9e6",
+  "ink": "#1b1b1b",
+  "muted": "#6b6666",
+  "surface": "#ffffff",
+  "accent": "blue",
+  "colors": { "red": "#e75151", "blue": "#517bed", "orange": "#ff7515", "ink": "#1b1b1b" },
+  "fonts": {
+    "display": { "family": "Instrument Serif", "weight": 400 },
+    "body": { "family": "Inter", "weight": 700 },
+    "hand": { "family": "Instrument Serif", "weight": 400 },
+    "mono": { "family": "JetBrains Mono", "weight": 400 }
+  },
+  "background": "plain",
+  "radius": 16,
+  "transition": "fade",
+  "music": "calm",
+  "caption": { "bg": "rgba(239,233,230,0)", "fg": "#bdb6b6", "active": "#1b1b1b" }
+}

@@ -1,0 +1,24 @@
+{
+  "extends": "clean",
+  "name": "dev-news-look",
+  "bg": "#f3f3f9",
+  "ink": "#0e1220",
+  "muted": "#6b7280",
+  "surface": "#ffffff",
+  "accent": "blue",
+  "colors": {
+    "blue": "#1b6fe7",
+    "red": "#e03131",
+    "green": "#33a551",
+    "yellow": "#f2a516"
+  },
+  "fonts": {
+    "display": { "family": "Inter", "weight": 900 },
+    "body": { "family": "Inter", "weight": 800 },
+    "mono": { "family": "JetBrains Mono", "weight": 700 }
+  },
+  "background": "plain",
+  "transition": "cut",
+  "music": "upbeat",
+  "caption": { "bg": "rgba(255,255,255,0.94)", "fg": "#0e1220", "active": "#1b6fe7" }
+}

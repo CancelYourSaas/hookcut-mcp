@@ -1,0 +1,16 @@
+{
+  "title": "Polling is dying (a made-up example)",
+  "theme": "dev-editorial-look.json",
+  "size": "shorts",
+  "language": "en",
+  "voice": "am_michael",
+  "pace": 1.1,
+  "music": { "volume": 0.18 },
+  "sfx": "minimal",
+  "captions": false,
+  "transition": "fade",
+  "cover": "hook@0.4",
+  "watermark": false,
+  "defaults": "0.6",
+  "brand": { "accent": "#517bed", "background": "#ede7e7", "ink": "#1b1b1b", "font": "Inter", "headline": "Instrument Serif" }
+}

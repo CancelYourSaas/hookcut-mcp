@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.egg-info/
+# third-party photos and sample footage from editing-skills: no redistribution license (see editing-skills/assets/style-showcase/README.md)
+editing-skills/assets/style-showcase/*.jpg
+editing-skills/assets/style-showcase/*.mp4
+editing-skills/assets/style-showcase/*.webm
+editing-skills/docs/style-showcase/*.mp4
+editing-skills/docs/style-showcase/*.jpg
+.omc/
