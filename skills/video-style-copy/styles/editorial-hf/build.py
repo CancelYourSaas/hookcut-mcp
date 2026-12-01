@@ -30,7 +30,7 @@ HF = 'hyperframes@0.8.34'
 W, H, FPS = 1080, 1920, 30
 INK, RED, BLUE, GREY = '#1b1b1b', '#e75151', '#517bed', '#bdb6af'
 LEAD, GAP, TAIL = 0.35, 0.18, 0.9            # silence before the first line, between scenes, after the last
-PILLS_Y, HEAD_Y, VIS_Y, CAP_Y = 300, 372, 700, 1405
+PILLS_Y, HEAD_Y, VIS_Y, CAP_Y = 250, 318, 660, 1400
 
 os.environ.setdefault('ONNXRUNTIME_NODE_INSTALL_CUDA', 'skip')
 os.environ.setdefault('HYPERFRAMES_PYTHON', str(KIT / '.venv' / 'bin' / 'python'))
@@ -77,7 +77,11 @@ def word_times(wav, script_words):
     from faster_whisper import WhisperModel
     if _model is None:
         _model = WhisperModel(os.environ.get('WHISPER_MODEL', 'small.en'), device='cpu', compute_type='int8')
-    segs, _ = _model.transcribe(str(wav), word_timestamps=True, language='en')
+    import numpy as np
+    # ponytail: decode with ffmpeg; faster-whisper's PyAV path breaks on newer av versions
+    raw = subprocess.run(['ffmpeg', '-nostdin', '-v', 'error', '-i', str(wav), '-ac', '1', '-ar', '16000', '-f', 's16le', '-'],
+                         capture_output=True, check=True).stdout
+    segs, _ = _model.transcribe(np.frombuffer(raw, np.int16).astype(np.float32) / 32768, word_timestamps=True, language='en')
     heard = [w for s in segs for w in (s.words or []) if norm(w.word)]
     dur = duration(wav)
     t = [None] * len(script_words)
@@ -300,11 +304,11 @@ CSS = f"""
 #bg{{left:0;top:0;width:{W}px;height:{H}px;background:radial-gradient(ellipse 70% 55% at 50% 48%,#f7f3ef 0%,#f1ebe6 55%,#ebe4e2 100%)}}
 #stage{{left:0;top:0;width:{W}px;height:{H}px;transform-origin:50% 45%}}
 .pills{{left:0;width:{W}px;top:{PILLS_Y}px;display:flex;justify-content:center;gap:12px;visibility:hidden}}
-.pl{{font:700 22px/1 'JB';letter-spacing:.06em;color:#9c958f;border:2px solid #d7d0ca;border-radius:22px;
-  height:44px;min-width:44px;padding:0 10px;display:flex;align-items:center;justify-content:center}}
+.pl{{font:700 25px/1 'JB';letter-spacing:.06em;color:#9c958f;border:2px solid #d7d0ca;border-radius:25px;
+  height:50px;min-width:50px;padding:0 10px;display:flex;align-items:center;justify-content:center}}
 .pl.on{{background:{INK};border-color:{INK};color:#fff;padding:0 20px}}
 .pl.red{{background:{RED};border-color:{RED};color:#fff;padding:0 20px}}
-.hd{{left:40px;width:{W - 80}px;top:{HEAD_Y}px;text-align:center;font:400 128px/1.0 'Instrument Serif';color:{INK};letter-spacing:-.01em;visibility:hidden}}
+.hd{{left:40px;width:{W - 80}px;top:{HEAD_Y}px;text-align:center;font:400 136px/1.0 'Instrument Serif';color:{INK};letter-spacing:-.01em;visibility:hidden}}
 .hd div{{white-space:nowrap}}
 .hd em{{font-style:italic}}
 .dark{{width:900px;height:560px;border-radius:26px;background:{INK};box-shadow:0 34px 70px rgba(40,25,15,.28);visibility:hidden;overflow:hidden}}
@@ -336,7 +340,7 @@ CSS = f"""
 .big .bn{{font:400 230px/1 'Instrument Serif';color:{INK}}}
 .big .bn em{{font-style:italic}}
 .big .bl{{font:700 26px 'JB';letter-spacing:.16em;color:#8a837d;text-transform:uppercase;margin-top:18px}}
-.cap{{left:60px;width:{W - 120}px;top:{CAP_Y}px;text-align:center;font:700 54px/1.2 Inter;letter-spacing:-.01em;visibility:hidden}}
+.cap{{left:60px;width:{W - 120}px;top:{CAP_Y}px;text-align:center;font:700 60px/1.2 Inter;letter-spacing:-.015em;visibility:hidden}}
 .cap span{{color:{GREY}}}
 #cursor{{left:0;top:0;visibility:hidden;filter:drop-shadow(0 6px 10px rgba(30,60,160,.35))}}
 """

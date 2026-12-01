@@ -24,6 +24,7 @@ if [ ! -s "$KIT/vendor/gsap.min.js" ]; then
   curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js -o "$KIT/vendor/gsap.min.js"
 fi
 
+export ONNXRUNTIME_NODE_INSTALL_CUDA=skip
 say "warming up HyperFrames (first run downloads it)"
 npx --yes hyperframes@0.8.34 --version >/dev/null 2>&1 || echo "warning: could not run hyperframes yet; the first render will retry"
 

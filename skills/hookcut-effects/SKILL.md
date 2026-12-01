@@ -77,6 +77,23 @@ Fast-edit transitions: `whip` (0.3 s whip pan with motion blur), `zoom_through` 
 
 Transitions are 0.4 s each (`whip` 0.3, `zoom_through` 0.35, `glitch_cut` 0.25) and eat 0.4 s of the total per join; every segment must be at least 1 s.
 
+## HyperFrames layer (`motion`, `hf_captions`)
+
+Animated graphics rendered by HyperFrames (motion-fx) over the finished clip. 9:16 only (other aspects warn and keep
+hookcut's own title and captions). Costs about 1-3 min extra per clip. Put the key phrases in `emphasis`, written as spoken.
+
+| `motion` value | What it draws | Use when |
+|---|---|---|
+| `headline` | Title as a two-line serif headline for `title_seconds` (3.5 s default); replaces hookcut's title bar. `motion_tone` red = problem hook, blue = answer or win | almost always |
+| `captions` | Word captions with emphasis words in boxes; replaces hookcut's captions | the clip has 2-4 strong phrases |
+| `numbers` | Counting big number for each emphasis phrase with a digit, only digits really spoken | stats, money, counts |
+| `stamps` | The last emphasis phrase stamped on screen (max 3 words) | a punchline or verdict |
+| `all` | all four | one standout clip |
+
+`hf_captions="<name>"` swaps hookcut's captions for a HyperFrames caption style (find names with
+`hf_catalog(tag="caption-style")`); do not combine it with `motion` `captions`/`all`. Do not stack with `text_behind`
+or other title effects. Check the warnings: an emphasis phrase that is not spoken is skipped, never invented.
+
 ## Motion-graphics layouts: hand off to the HyperFrames editing skills
 
 hookcut's effects are ffmpeg filters on the clip. When the user wants designed layouts with animated panels,
@@ -91,6 +108,7 @@ editing skill on the output mp4 (`~/claude-editing-skills`, rendered by HyperFra
 | Half visuals, half speaker, step tutorial | `/split-screen` |
 | S-to-F tier list | `/ranking-list` |
 | Three image cards plus a title, story/proof reel | `/storytelling` |
+| Separate effects on any clip: serif headline, kicker/chapter pills, status card with heartbeat, code card, cursor, count-up number, boxed keyword captions, strike, stamp, editorial/blob grounds | `/motion-fx` |
 | Photo styles (4.2 s templates): circle match cut, photo cluster, background swaps, zoom to detail, 3D orbit | `/shape-shift`, `/picture-stack`, `/scene-switch`, `/visual-notes`, `/orbit-reel` |
 
 - The first six transcribe with Groq and need `GROQ_API_KEY`; the photo styles need none but want a 1080x1920 source

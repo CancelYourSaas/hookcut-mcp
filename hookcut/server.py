@@ -15,7 +15,7 @@ from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field, model_validator
 
-from . import audio, captions, effects, genshot, media, reframe, render
+from . import audio, captions, effects, genshot, hyper, media, reframe, render
 
 INSTRUCTIONS = """Hookcut turns long videos (podcasts, interviews, talks, streams, demos) into short vertical clips.
 
@@ -199,6 +199,17 @@ class Clip(BaseModel):
     music: str | None = Field(None, description="Path of a music file for a bed under the clip: looped/trimmed to length, "
                               "levelled 10 LU under the speech, ducked a further 8 dB while words are spoken, faded in and out. "
                               "Use music you have the rights to.")
+    motion: list[Literal["headline", "captions", "numbers", "stamps", "all"]] = Field(
+        default_factory=list, description="HyperFrames motion-graphics layer (9:16 only, +1-3 min render): headline = the "
+        "title as an animated two-line serif headline over the first seconds (replaces hookcut's title bar); captions = "
+        "word captions with the emphasis words in blue boxes (replaces hookcut's captions); numbers = a counting big "
+        "number for each emphasis phrase that contains a digit (only digits really spoken); stamps = the last "
+        "emphasis phrase stamped on screen. 'all' = all four. Put the key phrases in `emphasis`, written as spoken.")
+    motion_tone: Literal["blue", "red"] = Field(
+        "blue", description="Headline accent colour: red for problem / bad-news hooks, blue for answers and wins")
+    hf_captions: str | None = Field(
+        None, description="Name of a HyperFrames caption-style component (hf_catalog(tag='caption-style')) used "
+        "instead of hookcut's captions. 9:16 only. Cannot be combined with motion 'captions'/'all'.")
     opener: str | None = Field(None, description="Path of a shot to put before the clip, e.g. the file from "
                                "generate_shot (an AI orbit / effect shot made from the clip's first frame)")
     opener_transition: str = Field("whip", description="Transition from the opener into the clip (any transition name)")
@@ -208,6 +219,8 @@ class Clip(BaseModel):
 
     @model_validator(mode="after")
     def _range(self):
+        if self.hf_captions and {"captions", "all"} & set(self.motion):
+            raise ValueError("hf_captions and motion 'captions'/'all' both draw captions; use one")
         effects.check(self.effects, self.transition)
         audio.check([n for n, _ in self.sounds])
         if self.music and not media.local_path(self.music).is_file():
@@ -230,8 +243,29 @@ class Clip(BaseModel):
         return self
 
 
+def _kinds(c) -> set:
+    return set(hyper.KINDS) if "all" in c.motion else set(c.motion)
+
+
 def _with_opener(fn, c, meta, words, clip, out, *rest) -> dict:
+    kinds = _kinds(c)
+    plain_clip, plain_rest = clip, rest
+    on = bool(kinds or c.hf_captions) and rest[2] == "9:16"  # motion is 9:16 only; other aspects keep hookcut's own title/captions
+    if on and "headline" in kinds:
+        clip = {**clip, "show_title": False}  # the HyperFrames headline replaces hookcut's title bar
+    if on and ("captions" in kinds or c.hf_captions):
+        rest = (*rest[:-1], False)  # last arg is show_captions
     r = fn(meta, words, clip, out, *rest)
+    cw = r.pop("_words", None) or []
+    if kinds or c.hf_captions:
+        try:
+            r["warnings"] = [*r.get("warnings", []), *hyper.apply(out, {**clip, "motion": sorted(kinds)}, cw, render._dur(out), rest[2])]
+        except Exception as e:  # never ship a clip whose title/captions were switched off for a layer that failed
+            if (clip, rest) != (plain_clip, plain_rest):
+                r = fn(meta, words, plain_clip, out, *plain_rest)
+                r.pop("_words", None)
+            r["warnings"] = [*r.get("warnings", []), f"motion graphics not added ({str(e)[-300:]}); "
+                             "rendered with hookcut's own title and captions instead"]
     if c.opener:
         body = out.with_name(out.stem + "-body.mp4")
         out.rename(body)
@@ -319,6 +353,13 @@ async def render_clips(video_id: str, clips: list[Clip], style: str = "", brand:
 
 
 @tool
+async def hf_catalog(query: str = "", tag: str | None = None, limit: int = 30) -> str:
+    """Search the HyperFrames registry (blocks and components). Use it to pick a caption style for a clip's
+    hf_captions (tag='caption-style') or to find animated blocks. Returns name, type, tags, size, description."""
+    return json.dumps(await asyncio.to_thread(hyper.catalog, query, tag, limit), indent=1)
+
+
+@tool
 def styles() -> str:
     """List caption presets, video effects, transitions and saved brand kits."""
     rows = [f"- {k}: {v['desc']} (font {v['font']})" for k, v in captions.STYLES.items()]
@@ -333,6 +374,8 @@ def styles() -> str:
             "\n".join(f"- {k}: {v}" for k, v in audio.SOUNDS.items()) +
             "\n\nAI shots (generate_shot, fal.ai, paid; use as a clip's opener):\n" +
             "\n".join(f"- {k}: {v['description']} (~${v['est_cost_usd']:.2f} per 5 s)" for k, v in genshot.PRESETS.items()) +
+            "\n\nHyperFrames motion layer (9:16, +1-3 min per clip): clip.motion = headline | captions | numbers | stamps "
+            "| all (motion_tone blue/red), or clip.hf_captions = a caption-style name from hf_catalog(tag='caption-style')"
             "\n\nBrand kits: " + (", ".join(kits) or "none yet (save_brand)"))
 
 

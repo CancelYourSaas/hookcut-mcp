@@ -1,6 +1,6 @@
 ---
 name: video-style-copy
-description: Analyze a reference video or channel (YouTube Shorts, TikTok, Reels, any MP4) and copy its STYLE so you can make new videos that look and sound like it - layout, fonts, colours, captions, motion, pacing, sound, structure. Builds a reusable style (an explainroo format for animated explainers, or a hookcut recipe for clipped footage), then generates videos in it. Use when the user says "copy this style", "make videos like this channel", "mimic", "in the style of", "same look as", or shares a reference video/channel and asks for videos like it.
+description: Analyze a reference video or channel (YouTube Shorts, TikTok, Reels, any MP4) and copy its STYLE so you can make new videos that look and sound like it - layout, fonts, colours, captions, motion, pacing, sound, structure. Builds a reusable style (a HyperFrames style or an explainroo format for animated explainers, a hookcut recipe or motion-fx spec for footage), then generates videos in it. Use when the user says "copy this style", "make videos like this channel", "mimic", "in the style of", "same look as", or shares a reference video/channel and asks for videos like it.
 ---
 
 # Copy a video style
@@ -19,7 +19,7 @@ Pick 2-3 videos: the best performer and two typical ones (for a channel:
 `yt-dlp --flat-playlist --print "%(id)s|%(view_count)s|%(title)s" <channel>/shorts`).
 
 ```bash
-PY=~/projects/agents-mcps/hookcut-mcp/.venv/bin/python   # has numpy; system python does not
+PY=~/projects/cancelyoursaas/agents-mcps/hookcut-mcp/.venv/bin/python   # has numpy; system python does not
 $PY -I ~/.claude/skills/video-style-copy/analyze.py <url-or-file> [...] --out <scratch>/style-an
 ```
 
@@ -33,8 +33,8 @@ at moments that matter (hook, first chapter change, payoff, end card).
 | What you see | Engine |
 |---|---|
 | A real person/camera footage most of the time, captions on top | hookcut (clips the user's own long video) |
-| Drawn UI, text, diagrams, icons, screenshots; AI or voice-over narration; few or no hard cuts | explainroo (generates from a script) |
-| Footage plus heavy graphics | hookcut with effects, or explainroo with clips; ask the user which source they have |
+| Drawn UI, text, diagrams, icons, screenshots; AI or voice-over narration; few or no hard cuts | **HyperFrames** (default: HTML + GSAP, local Kokoro voice) or explainroo |
+| Footage plus heavy graphics | hookcut to cut, then the HyperFrames `motion-fx` / editing skills on top (see hookcut-effects) |
 
 `hard_cuts` near 0 with `changing_share` > 0.2 means one animated canvas (motion graphics).
 
@@ -48,6 +48,12 @@ chapters, payoff, end card), measured hex colours, and a "do not copy" list of t
 
 ## 4. Build the style
 
+- **HyperFrames** (default for motion graphics): copy `styles/editorial-hf/` to `styles/<name>-hf/` and change
+  the CSS block, layout constants and the visual types in `build.py` to the measured look; keep the pipeline
+  (per-scene `hyperframes tts`, whisper word times, captions, sfx, loudnorm, sheet). Update its `guide.md` and
+  add a fictional or fact-checked `example/video.json` that renders. Ready-made pieces: `npx hyperframes
+  catalog --json` (334 blocks: charts, code, chat, flowcharts, transitions) and `hyperframes add <name>`.
+  Needs `~/claude-editing-skills` (kit fonts, GSAP, venv with faster-whisper + kokoro-onnx).
 - **explainroo** (run `npx --yes explainroo docs`, then `docs formats`, `docs short-video`,
   `docs settings custom-looks`, `docs scene-api`): make a format folder `styles/<name>/` with
   `format.json`, `guide.md` (< 4 KB, for an agent who never saw it), `format.js` helpers for each
@@ -63,6 +69,10 @@ moments (`ffmpeg ... hstack/vstack`, ~1400 px wide) into `compare.jpg`, look at 
 differences (fonts, sizes, positions, colours, spacing, pace), at most twice.
 
 ## 5. Make videos in the style
+
+For HyperFrames, per video: fact sheet first (as below), then `mkdir <workdir>/<slug>`, write `video.json` per
+the style's `guide.md`, run `~/claude-editing-skills/kit/.venv/bin/python styles/<name>-hf/build.py video.json`,
+Read the sheet plus 4 frames at scene changes, fix and re-render (at most twice), report length and path.
 
 For explainroo, per video:
 1. Facts first: a fact sheet with sources. News goes through web research (agy per the user's
@@ -80,7 +90,8 @@ the fact sheet, the format folder and this procedure. Spot-check every result's 
 
 | Style | Engine | For |
 |---|---|---|
+| `styles/editorial-hf/` | HyperFrames | the editorial look below, rendered by HyperFrames; `guide.md` has the video.json format |
 | `styles/dev-editorial/` | explainroo format | calm AI/dev explainers: serif two-line headline (italic red/blue), chapter pills, UI cards, blue cursor, small word captions |
 | `styles/dev-news/` | explainroo format | fast AI/dev news: pastel blob ground, huge uppercase captions with a blue keyword box, big blue numbers, logos and screenshots |
 
-Both come from `REFERENCE-buildarc.md` (the buildarcAi channel, analysed 2026-11-30).
+All three come from `REFERENCE-buildarc.md` (the buildarcAi channel, analysed 2026-11-30).

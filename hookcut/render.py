@@ -374,7 +374,8 @@ def render(meta: dict, words: list, clip: dict, out: Path, style: dict, brand: d
     if decor:
         warn += qa.check(out, hit)
     return _result(out, dur, source_range=[round(s0, 2), round(e0, 2)], cuts_removed=len(iv) - 1,
-                   layout=pl["layout"], layout_reason=pl.get("why"), warnings=warn, **extra)
+                   layout=pl["layout"], layout_reason=pl.get("why"), warnings=warn,
+                   **({"_words": cap_words} if decor and (clip.get("motion") or clip.get("hf_captions")) else {}), **extra)
 
 
 def _music(clip: dict) -> str | None:
@@ -501,7 +502,8 @@ def render_multi(meta: dict, words: list, clip: dict, out: Path, style: dict, br
             warn.append("the source has no audio track: sound effects and music skipped")
         _encode(inputs, fc, last, meta["audio"], ass, brand, out, fps, dur, 20, cwd=tmp)
     warn += qa.check(out, hits)
-    return _result(out, dur, source_ranges=ranges, layout="+".join(layouts), warnings=warn)
+    return _result(out, dur, source_ranges=ranges, layout="+".join(layouts), warnings=warn,
+                   **({"_words": jw} if clip.get("motion") or clip.get("hf_captions") else {}))
 
 
 def frame(path: str, t: float, w: int) -> np.ndarray:

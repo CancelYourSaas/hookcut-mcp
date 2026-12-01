@@ -25,6 +25,8 @@ KIT = Path(__file__).resolve().parent
 FPS = 30
 W, H = 1080, 1920
 HYPERFRAMES = 'hyperframes@0.8.34'
+# ponytail: onnxruntime-node's postinstall tries to fetch CUDA binaries and the npx install dies silently without this
+os.environ.setdefault('ONNXRUNTIME_NODE_INSTALL_CUDA', 'skip')
 SAFE_TOP, SAFE_BOTTOM, SAFE_SIDE = 220, 1500, 100      # Instagram covers the top ~220 px and the bottom ~420 px
 FRAME_VF = f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1'
 
