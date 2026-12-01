@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import sys
 from concurrent.futures import Future, ThreadPoolExecutor
 from typing import Literal
 
@@ -15,7 +16,7 @@ from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, Field, model_validator
 
-from . import audio, captions, effects, genshot, hyper, media, reframe, render
+from . import audio, captions, effects, genshot, hyper, licence, media, reframe, render
 
 INSTRUCTIONS = """Hookcut turns long videos (podcasts, interviews, talks, streams, demos) into short vertical clips.
 
@@ -179,7 +180,7 @@ class Clip(BaseModel):
         "(cinematic, bw, vintage, warm, cool, vhs, vignette, grain, letterbox, light_leak, bloom, sharpen), camera "
         "(slow_zoom, slow_pull, handheld, zoom_intro, jump_zoom on the tightening cuts), accents on the emphasis words "
         "(punch_in, pulse, shake, flash, rgb_split, glitch), intro/outro "
-        "(fade_in, fade_out, blur_in), layout (dual_view), and the wow pack: speaker cut-out effects (portrait, "
+        "(fade_in, fade_out, blur_in), layout (dual_view), and the wow pack: speaker cut-out effects (All-Access: portrait, "
         "color_pop, bg_swap, sticker_outline, freeze_pop, text_behind, neon_outline, echo, spotlight, subject_push; slower, ~0.1 s/frame the first time, not "
         "with dual_view) and word_pop (emphasis words as animated stickers). Keep it to one look plus 2-3 "
         "motion/accents. With segments, applied to every segment.")
@@ -200,7 +201,7 @@ class Clip(BaseModel):
                               "levelled 10 LU under the speech, ducked a further 8 dB while words are spoken, faded in and out. "
                               "Use music you have the rights to.")
     motion: list[Literal["headline", "captions", "numbers", "stamps", "all"]] = Field(
-        default_factory=list, description="HyperFrames motion-graphics layer (9:16 only, +1-3 min render): headline = the "
+        default_factory=list, description="(All-Access) HyperFrames motion-graphics layer (9:16 only, +1-3 min render): headline = the "
         "title as an animated two-line serif headline over the first seconds (replaces hookcut's title bar); captions = "
         "word captions with the emphasis words in blue boxes (replaces hookcut's captions); numbers = a counting big "
         "number for each emphasis phrase that contains a digit (only digits really spoken); stamps = the last "
@@ -208,7 +209,7 @@ class Clip(BaseModel):
     motion_tone: Literal["blue", "red"] = Field(
         "blue", description="Headline accent colour: red for problem / bad-news hooks, blue for answers and wins")
     hf_captions: str | None = Field(
-        None, description="Name of a HyperFrames caption-style component (hf_catalog(tag='caption-style')) used "
+        None, description="(All-Access) Name of a HyperFrames caption-style component (hf_catalog(tag='caption-style')) used "
         "instead of hookcut's captions. 9:16 only. Cannot be combined with motion 'captions'/'all'.")
     opener: str | None = Field(None, description="Path of a shot to put before the clip, e.g. the file from "
                                "generate_shot (an AI orbit / effect shot made from the clip's first frame)")
@@ -219,6 +220,13 @@ class Clip(BaseModel):
 
     @model_validator(mode="after")
     def _range(self):
+        if self.motion:
+            licence.require("Clip.motion")
+        if self.hf_captions:
+            licence.require("Clip.hf_captions")
+        for e in self.effects:
+            if e in effects.CUTOUT:
+                licence.require(f"effect {e!r}")
         if self.hf_captions and {"captions", "all"} & set(self.motion):
             raise ValueError("hf_captions and motion 'captions'/'all' both draw captions; use one")
         effects.check(self.effects, self.transition)
@@ -307,9 +315,11 @@ async def render_clips(video_id: str, clips: list[Clip], style: str = "", brand:
                        aspect: Aspect = "9:16", tighten: bool = True,
                        remove_fillers: bool = True, captions_on: bool = True) -> list:
     """Render clips to MP4 (H.264, -14 LUFS, faststart). style: caption preset (see styles); default is the
-    brand's style or 'bold'. brand: a saved brand kit name. Each clip may override style/aspect and carry a
+    brand's style or 'bold'. brand: a saved brand kit name (All-Access). Each clip may override style/aspect and carry a
     variant tag, so one call can render a whole A/B pack. tighten: cut pauses over 0.5 s. remove_fillers: cut
     um/uh. Returns file paths, warnings and a contact sheet (one column per clip) to review."""
+    if brand:
+        licence.require("brand kits")
     meta, words = _need(video_id)
     kit = _brand(brand) if brand else {}
     plans = []
@@ -367,16 +377,17 @@ def styles() -> str:
     return ("Caption styles:\n" + "\n".join(rows) + "\nAliases: " +
             ", ".join(f"{a}->{b}" for a, b in captions.ALIASES.items()) +
             "\n\nEffects (clip.effects, applied in order):\n" +
-            "\n".join(f"- {k}: {v[0]}" for k, v in effects.EFFECTS.items()) +
+            "\n".join(f"- {k}: {v[0]}" + (" (All-Access)" if k in effects.CUTOUT else "")
+                       for k, v in effects.EFFECTS.items()) +
             "\n\nTransitions (clip.transition, 0.25-0.4 s, segments only):\n" +
             "\n".join(f"- {k}: {v}" for k, v in effects.TRANSITIONS.items()) +
             "\n\nSounds (clip.sfx=true places them automatically; clip.sounds adds [name, seconds or word]):\n" +
             "\n".join(f"- {k}: {v}" for k, v in audio.SOUNDS.items()) +
             "\n\nAI shots (generate_shot, fal.ai, paid; use as a clip's opener):\n" +
             "\n".join(f"- {k}: {v['description']} (~${v['est_cost_usd']:.2f} per 5 s)" for k, v in genshot.PRESETS.items()) +
-            "\n\nHyperFrames motion layer (9:16, +1-3 min per clip): clip.motion = headline | captions | numbers | stamps "
+            "\n\nHyperFrames motion layer (All-Access; 9:16, +1-3 min per clip): clip.motion = headline | captions | numbers | stamps "
             "| all (motion_tone blue/red), or clip.hf_captions = a caption-style name from hf_catalog(tag='caption-style')"
-            "\n\nBrand kits: " + (", ".join(kits) or "none yet (save_brand)"))
+            "\n\nBrand kits (All-Access): " + (", ".join(kits) or "none yet (save_brand)"))
 
 
 def _brand(name: str) -> dict:
@@ -391,10 +402,11 @@ def save_brand(name: str, accent: str | None = None, style: str | None = None, h
                logo: str | None = None, font: str | None = None, font_file: str | None = None,
                emphasis_color: str | None = None, title_bg: str | None = None, title_fg: str | None = None,
                progress_bar: bool | None = None) -> str:
-    """Save (or update) a reusable brand kit. accent: #RRGGBB for the active word, pill and progress bar.
+    """(All-Access) Save (or update) a reusable brand kit. accent: #RRGGBB for the active word, pill and progress bar.
     style: default caption preset. handle: e.g. '@yourname' watermark. logo: PNG path (top-right).
     font + font_file: font family name and its .ttf path to override the caption font.
     title_bg / title_fg: hook title box and text colors."""
+    licence.require("brand kits")
     kit = {}
     try:
         kit = _brand(name)
@@ -427,6 +439,19 @@ def save_brand(name: str, accent: str | None = None, style: str | None = None, h
 
 
 def main():
+    a = sys.argv[1:]
+    if a[:1] == ["login"]:
+        if len(a) != 2:
+            sys.exit("usage: hookcut-mcp login <key>")
+        try:
+            licence.login(a[1])
+        except ValueError as e:
+            sys.exit(f"Licence key rejected: {e}")
+        print(licence.status())
+        return
+    if a[:1] == ["licence"]:
+        print(licence.status())
+        return
     media.HOME.mkdir(parents=True, exist_ok=True)
     mcp.run()
 
