@@ -57,7 +57,7 @@ Free: every effect except the cut-out wow pack, plus transitions, sfx, music, se
 (licence key): the cut-out effects (`portrait`, `color_pop`, `bg_swap`, `sticker_outline`, `freeze_pop`, `text_behind`,
 `neon_outline`, `echo`, `spotlight`, `subject_push`), `motion` and `hf_captions`. Without a key the request fails
 immediately with "<feature> is part of All-Access"; do not retry, offer the free effects or tell the user to get a key at
-https://cancelyoursaas.com/#pricing and run `uvx hookcut-mcp login <key>` (or set `CANCELYOURSAAS_KEY`).
+https://cancelyoursaas.com/#pricing and run `hookcut-mcp login <key>` (or set `CANCELYOURSAAS_KEY`).
 `uvx hookcut-mcp licence` shows the status.
 
 ## Wow pack

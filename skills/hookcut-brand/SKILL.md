@@ -7,7 +7,7 @@ description: Set up or change a hookcut-mcp brand kit (accent color, logo, @hand
 
 Brand kits (`save_brand`, `render_clips(brand=...)`) are All-Access. Without a licence key they fail with "brand kits is
 part of All-Access": tell the user to get a key at https://cancelyoursaas.com/#pricing and run
-`uvx hookcut-mcp login <key>` (or set `CANCELYOURSAAS_KEY`); the 7 caption styles stay free without a brand.
+`hookcut-mcp login <key>` (or set `CANCELYOURSAAS_KEY`); the 7 caption styles stay free without a brand.
 
 ## Steps
 
