@@ -8,7 +8,7 @@ from hookcut import licence, server
 from hookcut.server import Clip
 
 BASE = dict(start=0, end=5, title="t")
-MSG = "is part of All-Access. Get a key at https://cancelyoursaas.com/#pricing, then run: uvx hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY)."
+MSG = "is part of All-Access. Get a key at https://cancelyoursaas.com/#pricing, then run: hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY)."
 
 
 def test_valid_plans_and_no_expiry():

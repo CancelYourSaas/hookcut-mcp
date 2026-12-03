@@ -66,7 +66,7 @@ def require(feature: str) -> None:
     """Raise ValueError unless a valid All-Access key is present."""
     if current() is None:
         raise ValueError(f"{feature} is part of All-Access. Get a key at {PRICING}, then run: "
-                         "uvx hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY).")
+                         "hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY).")
 
 
 def login(key: str) -> dict:
@@ -83,11 +83,11 @@ def login(key: str) -> dict:
 def status() -> str:
     k = stored_key()
     if not k:
-        return f"Free plan (no licence key). All-Access: {PRICING}, then: uvx hookcut-mcp login <key>"
+        return f"Free plan (no licence key). All-Access: {PRICING}, then: hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY)"
     try:
         p = verify(k)
     except ValueError as e:
-        return f"Licence key not active: {e}. Run: uvx hookcut-mcp login <key>"
+        return f"Licence key not active: {e}. Run: hookcut-mcp login <key> (or set CANCELYOURSAAS_KEY)"
     exp = p.get("exp")
     when = "never expires" if exp is None else "expires " + time.strftime("%Y-%m-%d", time.gmtime(exp))
     return f"All-Access active (plan {p['plan']}, {when})."

@@ -113,9 +113,28 @@ git clone <this repo> && cd hookcut && uv sync
 claude mcp add hookcut-mcp -s user -e HOOKCUT_OUTPUT_DIR=~/Videos/Hookcut -- uv run --directory "$PWD" hookcut-mcp
 ```
 
+Tests need the dev group: `uv sync --group dev`, then `uv run pytest -q`.
+
 Environment variables:
 - `HOOKCUT_OUTPUT_DIR`: where clips go. Default `~/hookcut`.
 - `HOOKCUT_HOME`: cache, brand kits and downloads. Default `~/.hookcut`.
+- `CANCELYOURSAAS_KEY`: an All-Access licence key (see below).
+
+## All-Access
+
+Most of hookcut is free. These features need an All-Access key (`CYS1...`, verified offline):
+
+- The cut-out effects: `text_behind`, `portrait`, `color_pop`, `bg_swap`, `sticker_outline`, `freeze_pop`,
+  `neon_outline`, `echo`, `spotlight`, `subject_push`.
+- `motion`: animated headlines, captions, counting numbers and stamps.
+- `hf_captions`: extra HyperFrames caption styles.
+- Brand kits: `save_brand` and the `brand` argument of `render_clips`.
+
+The 7 built-in caption styles and the other effects stay free.
+
+Add a key with `hookcut-mcp login <key>` (for a uv checkout: `uv run hookcut-mcp login <key>`), which stores it in
+`~/.config/cancelyoursaas/licence` (mode 0600). Or set the `CANCELYOURSAAS_KEY` env var, which wins over the file.
+`hookcut-mcp licence` shows the current status.
 
 On WSL, `C:\...` paths are accepted as input, and results include a Windows path.
 
@@ -127,6 +146,8 @@ On WSL, `C:\...` paths are accepted as input, and results include a Windows path
 | `transcript(video_id, start, end, search)` | Page through the transcript, or find lines about a topic. |
 | `preview(video_id, start, end, layout, focus_x, trim_bottom, hide_box)` | Source frames with the planned crop and detected faces. |
 | `render_clips(video_id, clips, style, brand, aspect, tighten, remove_fillers)` | Render clips. Returns paths, warnings and a contact sheet. |
+| `generate_shot(video_id, t, preset, duration, focus_x, prompt)` | AI wow shot (orbit, push in, effects) from the source frame at `t` via fal.ai. Costs money (about $0.20-0.40 per 5 s shot) and takes 1-5 minutes. Pass the result as a clip's `opener`. |
+| `hf_catalog(query, tag, limit)` | Search the HyperFrames registry of blocks and components, for example caption styles for `hf_captions`. |
 | `styles()` | List caption presets and brand kits. |
 | `save_brand(name, accent, style, handle, logo, font, font_file, ...)` | Save a reusable brand kit. |
 
