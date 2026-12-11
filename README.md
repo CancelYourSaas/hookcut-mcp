@@ -106,7 +106,29 @@ true peak above -1 dBTP, and zoom effects that upscale a low-resolution source p
 
 ## Install
 
-Needs `ffmpeg` with libass on PATH. `yt-dlp` is optional and only used for URLs. Install with uv:
+### From npm (recommended)
+
+```bash
+claude mcp add hookcut -- npx -y @cancelyoursaas/hookcut-mcp
+```
+
+Requirements:
+
+- [uv](https://docs.astral.sh/uv/) must be installed: `curl -LsSf https://astral.sh/uv/install.sh | sh` on macOS and
+  Linux, `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"` on Windows. The npm
+  package bundles the Python source and runs it with `uvx`; uv fetches Python 3.11 or newer if you do not have it.
+- `ffmpeg` with libass on PATH. `yt-dlp` is optional and only used for URLs.
+
+The first start installs the Python dependencies (faster-whisper, OpenCV and others), which can take a minute or two,
+longer than an MCP client may wait. Run `npx -y @cancelyoursaas/hookcut-mcp` once in a terminal first, wait until it
+sits idle waiting for input, then press Ctrl+C. After that it starts quickly.
+
+The six skills are in the package too. After `npm i -g @cancelyoursaas/hookcut-mcp` they are in
+`$(npm root -g)/@cancelyoursaas/hookcut-mcp/skills/`; link them as described under Skills.
+
+### From a git checkout
+
+Needs `ffmpeg` with libass on PATH and uv. `yt-dlp` is optional and only used for URLs.
 
 ```bash
 git clone <this repo> && cd hookcut && uv sync
@@ -118,23 +140,6 @@ Tests need the dev group: `uv sync --group dev`, then `uv run pytest -q`.
 Environment variables:
 - `HOOKCUT_OUTPUT_DIR`: where clips go. Default `~/hookcut`.
 - `HOOKCUT_HOME`: cache, brand kits and downloads. Default `~/.hookcut`.
-- `CANCELYOURSAAS_KEY`: an All-Access licence key (see below).
-
-## All-Access
-
-Most of hookcut is free. These features need an All-Access key (`CYS1...`, verified offline):
-
-- The cut-out effects: `text_behind`, `portrait`, `color_pop`, `bg_swap`, `sticker_outline`, `freeze_pop`,
-  `neon_outline`, `echo`, `spotlight`, `subject_push`.
-- `motion`: animated headlines, captions, counting numbers and stamps.
-- `hf_captions`: extra HyperFrames caption styles.
-- Brand kits: `save_brand` and the `brand` argument of `render_clips`.
-
-The 7 built-in caption styles and the other effects stay free.
-
-Add a key with `hookcut-mcp login <key>` (for a uv checkout: `uv run hookcut-mcp login <key>`), which stores it in
-`~/.config/cancelyoursaas/licence` (mode 0600). Or set the `CANCELYOURSAAS_KEY` env var, which wins over the file.
-`hookcut-mcp licence` shows the current status.
 
 On WSL, `C:\...` paths are accepted as input, and results include a Windows path.
 

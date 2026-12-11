@@ -5,9 +5,7 @@ description: Set up or change a hookcut-mcp brand kit (accent color, logo, @hand
 
 # Brand kit + style sampler
 
-Brand kits (`save_brand`, `render_clips(brand=...)`) are All-Access. Without a licence key they fail with "brand kits is
-part of All-Access": tell the user to get a key at https://cancelyoursaas.com/#pricing and run
-`hookcut-mcp login <key>` (or set `CANCELYOURSAAS_KEY`); the 7 caption styles stay free without a brand.
+Brand kits (`save_brand`, `render_clips(brand=...)`) are free. The 7 caption styles also work without a brand.
 
 ## Steps
 

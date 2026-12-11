@@ -1,0 +1,43 @@
+{
+  "name": "@cancelyoursaas/hookcut-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that turns long videos into branded, captioned vertical shorts. Your AI picks the moments.",
+  "license": "MIT",
+  "bin": {
+    "hookcut-mcp": "bin/hookcut-mcp.js"
+  },
+  "files": [
+    "bin",
+    "hookcut",
+    "skills/hookcut-brand",
+    "skills/hookcut-clip",
+    "skills/hookcut-effects",
+    "skills/hookcut-repurpose",
+    "skills/hookcut-supercut",
+    "skills/hookcut-variations",
+    "pyproject.toml",
+    "README.md",
+    "LICENSE",
+    "!**/__pycache__",
+    "!**/*.pyc",
+    "!**/.omc"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://cancelyoursaas.com/mcp/hookcut-mcp",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "claude",
+    "video",
+    "shorts",
+    "clips",
+    "captions",
+    "tiktok",
+    "reels"
+  ]
+}
