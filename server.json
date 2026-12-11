@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.CancelYourSaas/hookcut-mcp",
+  "title": "Hookcut",
+  "description": "Turn long videos into captioned vertical shorts. Your AI picks the moments; renders run locally.",
+  "repository": {
+    "url": "https://github.com/CancelYourSaas/hookcut-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://cancelyoursaas.com/mcp/hookcut-mcp",
+  "version": "0.1.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@cancelyoursaas/hookcut-mcp",
+      "version": "0.1.2",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
