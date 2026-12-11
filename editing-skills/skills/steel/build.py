@@ -60,7 +60,7 @@ def metal(text, cls, vid, top, size_cap, max_w, k=0.56, plate=False):
     if plate:                                       # centre the block on y = top
         top -= size * 0.46 * len(lines)
     return (f'<div class="{cls}" id="{vid}" style="top:{top:.0f}px;font-size:{size:.0f}px"><span class="mt">'
-            f'{"<br>".join(html.escape(x) for x in lines)}</span></div>')
+            f'{"<br>".join(html.escape(x) for x in lines)}</span></div>'), top, size * 0.9 * len(lines)
 
 
 def globe(cx, cy, r, tilt=0.35):
@@ -145,13 +145,13 @@ def main(spec):
 
     c.css.append(f'''
 #stage{{left:0;top:0;width:1080px;height:1920px;transform-origin:50% 45%}}
-.mt{{display:inline-block;transform:scaleX(.8);background:linear-gradient(180deg,{grad});-webkit-background-clip:text;background-clip:text;color:transparent}}
-.bh{{position:absolute;left:-60px;width:1200px;text-align:center;font:900 260px/.92 'TikTok Sans';letter-spacing:-.01em;
+.mt{{display:inline-block;transform:scaleX(.86);background:linear-gradient(180deg,{grad});-webkit-background-clip:text;background-clip:text;color:transparent}}
+.bh{{position:absolute;left:-60px;width:1200px;text-align:center;font:900 330px/.92 'TikTok Sans';letter-spacing:-.01em;
  filter:drop-shadow(0 8px 22px rgba(0,0,0,.32));visibility:hidden}}
 .lead{{position:absolute;left:0;width:1080px;top:{cap_top}px;text-align:center;font:600 34px/1.1 'Inter';letter-spacing:.04em;text-transform:uppercase;
  color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6);visibility:hidden}}
 .lead span{{opacity:0}}
-.key{{position:absolute;left:0;width:1080px;top:{cap_top + 22}px;text-align:center;font:italic 400 112px/1.1 'Instrument Serif';color:#fff;
+.key{{position:absolute;left:0;width:1080px;top:{cap_top + 34}px;text-align:center;font:italic 400 112px/1.1 'Instrument Serif';color:#fff;
  text-shadow:0 4px 26px rgba(0,0,0,.55);visibility:hidden}}
 .plate{{left:0;top:0;width:1080px;height:1920px;background:{base};visibility:hidden;overflow:hidden}}
 .plate .ribs{{inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 3px,rgba(0,0,0,.22) 3px 9px,rgba(255,255,255,0) 9px 28px)}}
@@ -178,25 +178,26 @@ def main(spec):
         t0 = j.t(b.get('at', b['word']))
         d = float(b.get('dur', 1.3))
         y = b.get('y', j.get('head_y', 250))
-        c.body.append(metal(b['word'].upper(), 'bh', f'bh{i}', y, 260, 940, 0.55))
+        c.body.append(metal(b['word'].upper(), 'bh', f'bh{i}', y, 330, 1000, 0.5)[0])
         c.js.append(f'tl.set("#bh{i}",{{visibility:"visible"}},{t0:.3f});tl.set("#bh{i}",{{visibility:"hidden"}},{t0 + d:.3f});'
                     f'tl.fromTo("#bh{i}",{{scale:1.18,opacity:0,filter:"blur(14px) drop-shadow(0 8px 22px rgba(0,0,0,.32))"}},'
                     f'{{scale:1,opacity:1,filter:"blur(0px) drop-shadow(0 8px 22px rgba(0,0,0,.32))",duration:.28,ease:"power3.out"}},{t0:.3f});')
         if b.get('globe', True):
-            c.body.append(globe(540, y + 150, 330).replace('id="globe"', f'id="gl{i}"'))
+            c.body.append(globe(540, y + 120, 430).replace('id="globe"', f'id="gl{i}"'))
             c.js.append(f'tl.set("#gl{i}",{{visibility:"visible"}},{t0:.3f});tl.set("#gl{i}",{{visibility:"hidden"}},{t0 + d:.3f});'
-                        f'tl.fromTo("#gl{i}",{{scale:.9,opacity:0,rotation:-6,transformOrigin:"540px {y + 150}px"}},{{scale:1,opacity:1,rotation:6,duration:{d:.3f},ease:"sine.out"}},{t0:.3f});')
+                        f'tl.fromTo("#gl{i}",{{scale:.9,opacity:0,rotation:-6,transformOrigin:"540px {y + 120}px"}},{{scale:1,opacity:1,rotation:6,duration:{d:.3f},ease:"sine.out"}},{t0:.3f});')
+    c.body.append(c.video(j.cutout(), 'position:absolute;left:0;top:0;width:1080px;height:1920px', 'cut'))
+
     if gauge:
         g0, gd = j.t(gauge.get('at'), 1.0), float(gauge.get('dur', 1.6))
         cy = gauge.get('y', 720)
-        svg, alen = gauge_svg(540, cy, 440)
+        svg, alen = gauge_svg(540, cy, 470)
         c.body.append(svg)
         c.js.append(f'tl.set("#gauge",{{visibility:"visible"}},{g0:.3f});tl.set("#gauge",{{visibility:"hidden"}},{g0 + gd:.3f});'
                     f'tl.fromTo("#gauge",{{opacity:0}},{{opacity:1,duration:.2}},{g0:.3f});'
                     f'tl.fromTo("#garc",{{strokeDashoffset:{alen:.0f}}},{{strokeDashoffset:0,duration:{gd - 0.2:.3f},ease:"power2.inOut"}},{g0:.3f});'
                     f'tl.fromTo("#gneedle",{{rotation:0,svgOrigin:"540 {cy}"}},{{rotation:140,svgOrigin:"540 {cy}",duration:{gd - 0.2:.3f},ease:"power2.inOut"}},{g0:.3f});'
                     f'tl.to("#gauge",{{opacity:0,duration:.2}},{g0 + gd - 0.2:.3f});')
-    c.body.append(c.video(j.cutout(), 'position:absolute;left:0;top:0;width:1080px;height:1920px', 'cut'))
 
     # ---- captions
     gi = cap_groups(ws, keys)
@@ -214,6 +215,7 @@ def main(spec):
                 c.js.append(f'tl.set("#w{i}_{k}",{{opacity:1}},{max(t0, t - 0.03):.3f});')
         if ki is not None:
             kw, kt = g[ki]
+            t1 = min([dur, kt + 1.0] + [x[0][x[1]][1] for x in gi[i + 1:] if x[1] is not None][:1])    # the serif word lingers 1 s
             c.body.append(f'<div class="key" id="ky{i}">{html.escape(kw)}</div>')
             c.js.append(f'tl.set("#ky{i}",{{visibility:"visible"}},{kt:.3f});tl.set("#ky{i}",{{visibility:"hidden"}},{t1:.3f});'
                         f'tl.fromTo("#ky{i}",{{scale:.88,y:16,opacity:0}},{{scale:1,y:0,opacity:1,duration:.22,ease:"power2.out"}},{kt:.3f});')
@@ -241,13 +243,13 @@ def main(spec):
         t0 = j.t(p.get('at'))
         t1 = min(dur - 0.1, t0 + float(p.get('dur', 1.7)))
         tt = j.t(p.get('text_at'), t0 + 0.3)
-        big = metal(str(p['text']).upper(), 'pbig', f'pbg{i}', 600, 200, 900, plate=True)
+        big, btop, bh = metal(str(p['text']).upper(), 'pbig', f'pbg{i}', 600, 200, 900, plate=True)
         pills = ''
         for k, lab in enumerate(p.get('pills', [])[:2]):
             x, y, rot = [(110, 1160, -7), (470, 1330, 6)][k]
             pills += f'<div class="pill" id="pl{i}_{k}" style="left:{x}px;top:{y}px;transform:rotate({rot}deg)"><i></i>{html.escape(str(lab))}</div>'
         c.body.append(f'''<div class="plate a" id="pt{i}"><div class="a ribs" id="rb{i}"></div><div class="a band"></div><div class="a edge"></div><div class="a vig"></div>
-<div class="plead" id="pld{i}" style="opacity:0">{html.escape(str(p.get("lead", "")).upper())}</div>{big}{pills}</div>''')
+<div class="plead" id="pld{i}" style="opacity:0;top:{btop - 80:.0f}px">{html.escape(str(p.get("lead", "")).upper())}</div>{big}{pills}</div>''')
         e = t0 + 0.14
         c.js.append(
             f'tl.to("#stage",{{scale:1.16,filter:"blur(14px)",duration:.14,ease:"power2.in"}},{t0:.3f});'
@@ -258,11 +260,13 @@ def main(spec):
             f'tl.fromTo("#rb{i}",{{x:0}},{{x:-28,duration:{t1 - t0:.3f},ease:"none"}},{e:.3f});'
             f'tl.to("#pt{i}",{{scale:1.12,filter:"blur(16px)",duration:.14,ease:"power2.in"}},{t1 - 0.14:.3f});'
             f'tl.set("#pt{i}",{{visibility:"hidden"}},{t1:.3f});'
-            f'tl.fromTo("#stage",{{scale:.9,filter:"blur(14px)"}},{{scale:1,filter:"blur(0px)",duration:.22,ease:"power3.out"}},{t1:.3f});')
+            f'tl.fromTo("#stage",{{scale:1.14,filter:"blur(14px)"}},{{scale:1,filter:"blur(0px)",duration:.22,ease:"power3.out"}},{t1:.3f});')
         for k in range(len(p.get('pills', [])[:2])):
             rot = (-7, 6)[k]
-            c.js.append(f'tl.fromTo("#pl{i}_{k}",{{x:-50 + 100 * k,y:70,opacity:0,rotation:{rot * 2}}},{{x:0,y:0,opacity:1,rotation:{rot},duration:.5,ease:"power3.out"}},{e + 0.25 + 0.2 * k:.3f});'
+            c.js.append(f'tl.fromTo("#pl{i}_{k}",{{x:{-50 + 100 * k},y:70,opacity:0,rotation:{rot * 2}}},{{x:0,y:0,opacity:1,rotation:{rot},duration:.5,ease:"power3.out"}},{e + 0.25 + 0.2 * k:.3f});'
                         f'tl.to("#pl{i}_{k}",{{y:-16,duration:{max(0.3, t1 - e - 0.8):.3f},ease:"sine.inOut"}},{e + 0.8 + 0.2 * k:.3f});')
+    # a fromTo that starts later must not paint its from-state at t=0
+    c.js = ['const FT=(s,a,b,t)=>tl.fromTo(s,a,Object.assign(b,{immediateRender:false}),t);'] + [x.replace('tl.fromTo(', 'FT(') for x in c.js]
     j.finish(c)
 
 

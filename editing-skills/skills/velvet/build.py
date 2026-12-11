@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""wine: the speaker is cut out onto a wine-red (or deep blue) studio backdrop. A tall glass phone frame with a big word
+"""velvet: the speaker is cut out onto a deep-red (or deep blue) studio backdrop. A tall glass phone frame with a big word
 scales in around the head, small glass cards and gold orb chips pop in, a neon line chart takes over on a "down" word,
 and an optional beige plate shows a round photo with glass labels orbiting it.
 
     <kit>/.venv/bin/python build.py spec.json
 
-Spec (see SKILL.md): video, start, end, out, color (wine | blue), eye_y, face_x, keys,
+Spec (see SKILL.md): video, start, end, out, color (red | blue), eye_y, face_x, keys,
   phone {lead, word, at, until} | false, chips [{label, at}], cards [{icon, label, at}], chart {dir, at, dur, label},
   plate {image, title, at, until, labels}
 """
@@ -19,7 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit'))
 from reel import Job, Comp, bare, rich  # noqa: E402
 
 LOOKS = {
-    'wine': dict(spot='#B0144A', mid='#62092C', edge='#2A0612', flare='255,175,205', glass='255,190,215', dark='#14040b', line='#FF2D55'),
+    'velvet': dict(spot='#B0144A', mid='#62092C', edge='#2A0612', flare='255,175,205', glass='255,190,215', dark='#14040b', line='#FF2D55'),
     'blue': dict(spot='#2F66EA', mid='#12358F', edge='#050C28', flare='170,200,255', glass='190,215,255', dark='#030816', line='#FF2D55'),
 }
 GOLD = '#E8B04A'
@@ -57,7 +57,7 @@ text-shadow:0 2px 14px rgba(20,0,8,.75),0 1px 3px rgba(20,0,8,.6)}}
             gs.append(cur)
             cur = []
         cur.append(w)
-        if w[3] and len(cur) >= 2:
+        if w[3]:
             gs.append(cur)
             cur = []
     if cur:
@@ -204,9 +204,9 @@ tl.to("#bp",{{autoAlpha:0,duration:.16}},{t1:.3f});''')
 
 
 def main(spec):
-    j = Job(spec, 'wine')
+    j = Job(spec, 'velvet')
     c = Comp(j)
-    L = LOOKS['blue' if str(j.get('color', 'wine')) in ('blue', 'navy') else 'wine']
+    L = LOOKS['blue' if str(j.get('color', 'velvet')) in ('blue', 'navy') else 'velvet']
     S, eye_y, eye_to = float(j.get('scale', 0.66)), float(j.get('eye_y', 700)), float(j.get('eye_to', 900))
     dx = (540 - float(j.get('face_x', 540))) * S
     sp = spoken(j.words)

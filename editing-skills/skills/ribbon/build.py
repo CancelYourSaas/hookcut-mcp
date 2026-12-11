@@ -16,8 +16,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'kit'))
 from reel import Job, Comp, bare, rich, word_caps  # noqa: E402
 
 PRESETS = {'violet': '#A57BFF', 'lime': '#C6F36B', 'blue': '#6BB8FF', 'pink': '#FF7BC8'}
-SLOTS = {'tl': dict(left=70, top=250, rot=-4), 'tr': dict(right=70, top=250, rot=3),
-         'ml': dict(left=40, top=640, rot=-3), 'mr': dict(right=40, top=640, rot=3)}
+SLOTS = {'tl': dict(left=30, top=250, rot=-4), 'tr': dict(right=70, top=250, rot=3),
+         'ml': dict(left=30, top=640, rot=-3), 'mr': dict(right=40, top=640, rot=3)}
 DEFAULT_SLOT = {'note': 'tl', 'toggle': 'tr', 'stack': 'ml', 'button': 'mr'}
 STOP = set('about around because before being could every going really should something there these thing think those through '
            'where which while would their other maybe actually'.split())
@@ -139,6 +139,13 @@ CARDS = {'note': card_note, 'stack': card_stack, 'button': card_button, 'toggle'
 
 def build(spec):
     j = Job(spec, 'ribbon')
+    ws = []   # Whisper splits "11,000" into "11" ",000": glue the pieces back together
+    for w, t, e in j.words:
+        if ws and re.match(r'^[,.]\d', w) and re.search(r'\d$', ws[-1][0]):
+            ws[-1] = (ws[-1][0] + w, ws[-1][1], e)
+        else:
+            ws.append((w, t, e))
+    j.words = ws
     c = Comp(j)
     acc = PRESETS.get(j.get('color', 'violet'), j.get('color', 'violet'))
     col = {'accrgb': ','.join(str(int(acc[i:i + 2], 16)) for i in (1, 3, 5)), 'accl': mix(acc, 255, .5), 'accd': mix(acc, 0, .5),
@@ -157,9 +164,9 @@ def build(spec):
 <filter id="rgl" filterUnits="userSpaceOnUse" x="-300" y="0" width="1700" height="1920"><feGaussianBlur stdDeviation="24"/></filter>
 <linearGradient id="rfd" gradientUnits="userSpaceOnUse" x1="0" y1="1020" x2="0" y2="1480"><stop offset="0" stop-color="#000"/><stop offset=".25" stop-color="#fff"/><stop offset=".7" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
 <mask id="rmk"><rect x="0" y="1000" width="1080" height="500" fill="url(#rfd)"/></mask></defs>
-<g id="rg1"><path class="rp" d="{RIBBON}" pathLength="1" stroke="{acc}" stroke-width="86" opacity=".5" filter="url(#rgl)"/>
-<path class="rp" d="{RIBBON}" pathLength="1" stroke="url(#rgr)" stroke-width="44" opacity=".58"/>
-<path class="rp" d="{RIBBON}" pathLength="1" stroke="{col['accl']}" stroke-width="12" opacity=".4" transform="translate(16 -9)"/>
+<g id="rg1"><path class="rp" d="{RIBBON}" pathLength="1" stroke="{acc}" stroke-width="120" opacity=".6" filter="url(#rgl)"/>
+<path class="rp" d="{RIBBON}" pathLength="1" stroke="url(#rgr)" stroke-width="74" opacity=".6"/>
+<path class="rp" d="{RIBBON}" pathLength="1" stroke="{col['accl']}" stroke-width="30" opacity=".3" transform="translate(12 -6)"/>
 <path class="rp" d="{RIBBON}" pathLength="1" stroke="#fff" stroke-width="3" opacity=".85" transform="translate(-9 -17)"/>
 <path class="rr" d="{RIBBON}" pathLength="1" stroke="#fff" stroke-width="7" opacity=".9" transform="translate(-9 -17)"/></g></svg>''')
     dur = c.dur
@@ -232,7 +239,8 @@ CSS = """
 .rr{stroke-dasharray:.1 1.2}
 .gl{position:relative;border-radius:22px;background:linear-gradient(150deg,rgba(252,250,255,.92),rgba(226,220,246,.76));
   border:1.5px solid rgba(255,255,255,.75);box-shadow:0 28px 60px rgba(0,0,0,.5),0 0 44px rgba(@accrgb,.28),inset 0 1px 0 #fff;backdrop-filter:blur(16px);color:#241d3a}
-.nt{font:400 58px/.95 'Instrument Serif';color:#241d3a;margin-bottom:18px;max-width:300px}
+.gl.a{position:absolute}
+.nt{font:400 52px/.95 'Instrument Serif';color:#241d3a;margin-bottom:18px;max-width:300px}
 .nt em{font-style:italic}
 .dots{position:absolute;right:26px;top:22px;font:700 26px 'Inter';color:#8b84a8;letter-spacing:2px}
 .row{display:flex;align-items:center;gap:14px;height:52px;margin-top:12px;padding:0 14px;border-radius:13px;background:rgba(255,255,255,.62);font:500 25px 'Inter';visibility:hidden}
@@ -252,6 +260,7 @@ CSS = """
   -webkit-mask-image:linear-gradient(180deg,transparent 4%,#000 32%,#000 68%,transparent 96%)}
 .rings{left:540px;top:860px;width:0;height:0}
 .ring{position:absolute;left:0;top:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.3);box-shadow:0 0 22px rgba(@accrgb,.35)}
+.pc>div{zoom:1.3}
 .pc{position:absolute;left:0;width:1080px;top:380px;height:960px;display:flex;align-items:center;justify-content:center}
 .chip{position:absolute;left:0;right:0;margin:0 auto;width:max-content;top:CHIPTOPpx;visibility:hidden;padding:13px 30px 15px;border-radius:40px;background:#fff;
   color:#1a1530;font:600 34px/1 'Inter';box-shadow:0 10px 30px rgba(0,0,0,.4)}

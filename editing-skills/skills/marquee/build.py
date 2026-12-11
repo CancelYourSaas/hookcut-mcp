@@ -8,7 +8,7 @@ Spec (see SKILL.md):
   video, start, end, out
   color: lime | blue | gold | orange | red | sage | "#RRGGBB"
   phrases: [{"word": "store", "lead": "Starting an online", "at": "store", "end": "..."}]   optional, else auto-picked
-  shrink                                  0.6-1: scale the speaker down (bottom-centre) when the head leaves no room above it
+  shrink                                  0.6-1: scale the speaker down (bottom-centre, edges feathered into a blurred copy of the clip) when the head leaves no room above it
   word_y, word_x, size, head_top   placement overrides (default: measured from the speaker cutout)
   whip: true | false | [phrase indexes]
 """
@@ -56,24 +56,32 @@ def text_w(text, size, font=KIT / 'fonts' / 'TikTokSans.ttf'):
     try:
         from PIL import ImageFont
         f = ImageFont.truetype(str(font), 200)
-        f.set_variation_by_axes([900])
+        f.set_variation_by_axes([36, 100, 900, 0])    # optical size, width, weight, slant
         return (f.getlength(text) / 200 - .045 * len(text)) * size
     except Exception:
         return .52 * len(text) * size
 
 
 def auto_phrases(j):
-    """chunk the words at punctuation (3 to 7 words, at least ~0.9 s), key = the longest non-stopword of each chunk"""
+    """chunk the words by sentence (long ones cut into balanced parts), key = the longest non-stopword of each chunk"""
     ws = j.words
-    chunks, cur = [], []
+    sents, cur = [], []
     for i, (w, st, en) in enumerate(ws):
         cur.append(i)
-        long_enough = len(cur) >= 3 and en - ws[cur[0]][1] >= 0.9
-        if (long_enough and w.endswith(('.', '?', '!', ',', ';'))) or len(cur) >= 7:
-            chunks.append(cur)
+        if w.endswith(('.', '?', '!')) and len(cur) >= 3:
+            sents.append(cur)
             cur = []
     if cur:
-        chunks.append(cur)
+        sents.append(cur)
+    chunks = []
+    for s in sents:                      # a sentence of of more than 6 words is cut into balanced parts of up to 7
+        parts = -(-len(s) // 7)
+        k, r = divmod(len(s), parts)
+        n = 0
+        for p in range(parts):
+            m = k + (1 if p < r else 0)
+            chunks.append(s[n:n + m])
+            n += m
     out = []
     for ch in chunks:
         best = None
@@ -115,6 +123,12 @@ def main(spec):
     specs = j.get('phrases')
     ph = explicit_phrases(j, specs) if specs else auto_phrases(j)
     ph.sort(key=lambda p: p['idx'])
+    if not specs:                       # calm: at most one giant word per 1.8 s, the others run as small words
+        kept = []
+        for p in ph:
+            if not kept or ws[p['idx']][1] - ws[kept[-1]['idx']][1] >= 1.8:
+                kept.append(p)
+        ph = kept
     used = set()
     for p in ph:
         p['word'] = p.get('word') or clean(ws[p['idx']][0])
@@ -131,7 +145,7 @@ def main(spec):
         nstart = (ws[nxt['lead'][0]][1] if nxt['lead'] else nxt['t']) if nxt else c.dur
         p['start'] = start
         p['end'] = min(j.t(p['end']) if p.get('end') else nstart, p['t'] + 3.0, c.dur)
-        p['end'] = max(p['end'], min(p['t'] + 0.7, c.dur))
+        p['end'] = max(p['end'], min(p['t'] + 0.7, nstart, c.dur))
 
     size_max = j.get('size', 250)
     wy_set = j.get('word_y')
@@ -187,17 +201,22 @@ text-shadow:0 2px 16px rgba(0,0,0,.6);visibility:hidden}}
         t1 = min(nxt, ws[gi[-1]][2] + 0.45)
         spans = ''.join(f'<span id="lo{g}_{n}">{html.escape(clean(ws[i][0]))}</span>' for n, i in enumerate(gi))
         lo_html.append(f'<div class="lo" id="lo{g}">{spans}</div>')
-        js.append(f'tl.set("#lo{g}",{{visibility:"visible"}},{t0:.3f});tl.set("#lo{g}",{{visibility:"hidden"}},{max(t1, t0 + .3):.3f});')
+        t1 = min(nxt, max(t1, t0 + .3))
+        js.append(f'tl.set("#lo{g}",{{visibility:"visible"}},{t0:.3f});tl.set("#lo{g}",{{visibility:"hidden"}},{t1:.3f});')
         for n, i in enumerate(gi):
             js.append(f'tl.fromTo("#lo{g}_{n}",{{opacity:0,y:10}},{{opacity:1,y:0,duration:.14,immediateRender:false}},{ws[i][1]:.3f});')
 
     c.body.append('<div id="stage">')
-    small = f'position:absolute;left:{540 * (1 - sh):.0f}px;top:{1920 * (1 - sh):.0f}px;width:{1080 * sh:.0f}px;height:{1920 * sh:.0f}px'
+    # shrunk speaker: the same clip, enlarged and blurred, fills the frame; the sharp copy's edges are feathered into it
+    box = f'position:absolute;left:{540 * (1 - sh):.0f}px;top:{1920 * (1 - sh):.0f}px;width:{1080 * sh:.0f}px;height:{1920 * sh:.0f}px'
+    feather = ('-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(180deg,transparent,#000 7%);'
+               '-webkit-mask-composite:source-in;mask-composite:intersect') if sh < 1 else ''
+    inner = 'position:absolute;left:0;top:0;width:100%;height:100%'
     if sh < 1:
-        c.body.append(c.video(j.clip, full + ';filter:blur(40px) brightness(.8);transform:scale(1.2)', 'fill'))
-    c.body.append(c.video(j.clip, small, 'bg'))
+        c.body.append(c.video(j.clip, full + ';filter:blur(30px) brightness(.75);transform:scale(1.25)', 'fill'))
+    c.body.append(f'<div style="{box};{feather}">{c.video(j.clip, inner, "bg")}</div>')
     c.body.extend(words_html)
-    c.body.append(c.video(j.cutout(), small, 'cut'))
+    c.body.append(f'<div style="{box};{feather}">{c.video(j.cutout(), inner, "cut")}</div>')
     c.body.extend(lead_html + lo_html)
     c.body.append('</div>')
 

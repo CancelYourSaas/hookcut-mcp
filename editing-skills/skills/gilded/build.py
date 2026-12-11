@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""aurora: dark warm cinematic reel. A giant condensed gold word sits BEHIND the speaker (over a radar dial, with an
+"""gilded: dark warm cinematic reel. A giant condensed gold word sits BEHIND the speaker (over a radar dial, with an
 optional gauge), karaoke captions run on the chest, key phrases flip to a big serif italic line, full-screen gold
 plates build a message line by line, and a burst of confetti can land on a word.
 
@@ -42,7 +42,7 @@ def metrics(size):
     return (lambda t: f.getlength(t) * size / 200), (asc * size / 200, desc * size / 200)
 
 
-def line(text, size, maxw, sx_max=.85, sx_min=.6):
+def line(text, size, maxw, sx_max=.72, sx_min=.55):
     """-> (font size, scaleX) so the text fits maxw: condensed first, then smaller"""
     wf, _ = metrics(size)
     w = wf(text)
@@ -83,12 +83,12 @@ def auto_words(j):
 
 
 def main(spec):
-    j = Job(spec, 'aurora')
+    j = Job(spec, 'gilded')
     c = Comp(j)
     dur = c.dur
     head_top = j.get('head_top')
-    head_target = j.get('head_target', 620)
-    s = float(j.get('shrink') or (min(1.0, max(.7, (1920 - head_target) / (1920 - head_top))) if head_top else 1.0))
+    head_target = j.get('head_target', 560)
+    s = float(j.get('shrink') or (min(1.0, max(.78, (1920 - head_target) / (1920 - head_top))) if head_top else 1.0))
     base_y = (head_target if s < 1 else j.get('word_baseline', 640)) + 55
     base_y = j.get('word_baseline', base_y)
     cap_top = j.get('caption_top', 1370)
@@ -96,10 +96,10 @@ def main(spec):
 
     c.css.append(f'''
 .vid{{position:absolute;filter:{GRADE}}}
-.feather{{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 70px,#000 calc(100% - 70px),transparent 100%)}}
+.feather{{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 120px,#000 calc(100% - 120px),transparent 100%)}}
 #top{{left:0;top:0;width:1080px;height:1100px;background:linear-gradient(180deg,rgba(12,9,6,.97) 0,rgba(12,9,6,.94) 48%,rgba(12,9,6,.5) 70%,rgba(12,9,6,0) 100%)}}
 .wm{{left:0;width:1080px;overflow:hidden}}
-.wd{{position:absolute;left:0;top:0;width:1080px;text-align:center;visibility:hidden;white-space:nowrap;
+.wd{{position:absolute;left:0;top:0;width:1080px;display:flex;justify-content:center;visibility:hidden;white-space:nowrap;
   font-family:'TikTok Sans';font-weight:900;font-variation-settings:'wdth' 75,'wght' 900}}
 .wd span{{display:inline-block;background:linear-gradient(180deg,{CREAM} 25%,{GOLD2} 100%);-webkit-background-clip:text;background-clip:text;
   color:transparent;filter:drop-shadow(0 6px 22px rgba(0,0,0,.45))}}
@@ -118,14 +118,14 @@ def main(spec):
 .lead{{left:0;width:1080px;text-align:center;font:700 30px/1 'Inter';letter-spacing:.1em;color:{CREAM};text-transform:uppercase;visibility:hidden}}
 .chip{{left:0;width:1080px;display:flex;justify-content:center;visibility:hidden}}
 .chip div{{display:flex;align-items:center;gap:14px;padding:14px 26px 14px 18px;border-radius:40px;background:rgba(14,11,8,.85);
-  border:1.5px solid rgba(201,168,106,.5);box-shadow:0 0 30px rgba(201,168,106,.25);font:600 30px/1 'Inter';color:{CREAM}}}
+  border:1.5px solid rgba(201,168,106,.5);box-shadow:0 0 30px rgba(201,168,106,.25);font:600 36px/1 'Inter';color:{CREAM}}}
 .cf{{left:0;top:0;width:14px;height:8px;visibility:hidden}}
 ''')
 
     # ---- footage: warm, darker, shrunk if the word needs room, dark top gradient
     full = 'left:0;top:0;width:1080px;height:1920px'
     if s < 1:
-        c.body.append(c.video(j.clip, f'{full};filter:brightness(.3) blur(34px) saturate(1.1);transform:scale(1.2)', 'bgb', cls='a'))
+        c.body.append(c.video(j.clip, f'{full};filter:{GRADE} blur(22px);transform:scale(1.18)', 'bgb', cls='a'))
         box = f'left:{540 * (1 - s):.1f}px;top:{1920 * (1 - s):.1f}px;width:{1080 * s:.1f}px;height:{1920 * s:.1f}px'
         cls = 'vid feather'
     else:
@@ -185,13 +185,13 @@ def main(spec):
             w = {'at': w} if isinstance(w, str) else w
             items.append(((w.get('text') or w['at']).upper(), j.t(w['at'])))
         items.sort(key=lambda x: x[1])
-    wsize = j.get('word_size', 270)
+    wsize = j.get('word_size', 290)
     for i, (text, t) in enumerate(items):
         c.body.append(gline(c, f'bw{i}', text, wsize, 940, base_y, 360))
         out_t = items[i + 1][1] if i + 1 < len(items) else None
         c.js.append(f'tl.set("#bw{i}",{{visibility:"visible"}},{t:.3f});tl.fromTo("#bw{i}",{{y:380}},{{y:0,duration:.5,ease:"expo.out"}},{t:.3f});')
         if out_t is not None:
-            c.js.append(f'tl.to("#bw{i}",{{y:-380,duration:.32,ease:"power3.in"}},{out_t:.3f});tl.set("#bw{i}",{{visibility:"hidden"}},{out_t + .33:.3f});')
+            c.js.append(f'tl.to("#bw{i}",{{y:-380,duration:.2,ease:"power3.in"}},{out_t - .12:.3f});tl.set("#bw{i}",{{visibility:"hidden"}},{out_t + .09:.3f});')
 
     # ---- speaker on top (same grade)
     cut = j.cutout()
@@ -239,9 +239,9 @@ def main(spec):
         if p.get('lead'):
             inner += f'<div class="lead a" id="pl{n}ld" style="top:{ytop - 90}px">{html.escape(p["lead"])}</div>'
         for k, ln in enumerate(lines):
-            inner += gline(c, f'pl{n}l{k}', ln.upper(), 170, 900, ytop + k * lh + 150, lh + 20)
+            inner += gline(c, f'pl{n}l{k}', ln.upper(), 200, 920, ytop + k * lh + 150, lh + 20)
         if p.get('chip'):
-            star = '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.6 5.7 21.3l1.7-7.1L2 9.5l7.1-.6z" fill="#F2C766"/></svg>'
+            star = '<svg width="36" height="36" viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7.1L12 17.6 5.7 21.3l1.7-7.1L2 9.5l7.1-.6z" fill="#F2C766"/></svg>'
             inner += f'<div class="chip a" id="pl{n}ch" style="top:{ytop + len(lines) * lh + 40}px"><div>{star}{html.escape(p["chip"])}</div></div>'
         c.body.append(f'<div class="pl a" id="pl{n}">{inner}</div>')
         js = (f'tl.set("#pl{n}",{{visibility:"visible"}},{pa:.3f});tl.fromTo("#pl{n}",{{autoAlpha:0}},{{autoAlpha:1,duration:.2}},{pa:.3f});'

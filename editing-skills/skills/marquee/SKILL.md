@@ -27,7 +27,7 @@ PY="$KIT/.venv/bin/python"; [ -x "$PY" ] || bash "$KIT/setup.sh" --cutout
 `GROQ_API_KEY` must be set to transcribe (free at console.groq.com). Needs ffmpeg and Node.
 
 ## Steps
-1. **Clip.** The user's 9:16 talking head. It needs headroom: the word sits just above the head, so a framing where the head touches the top of the frame leaves no room (see Taste).
+1. **Clip.** The user's 9:16 talking head. It needs headroom: the word sits just above the head. If the head touches the top of the frame, set `shrink` (below).
 2. **Words.** `"$PY" "$KIT/reel.py" words <video>` prints one sentence per line with `[ends …]`. Pick 8 to 15 seconds of whole sentences: `start` is the first word's time, `end` the last sentence's `[ends …]`.
 3. **Spec.** Write `<clip name>.marquee.json` (below). The minimum is `video`, `start` and `end`: the giant words are picked for you. Paths are relative to the spec file; times are seconds from `start` or spoken words.
 4. **Build.** `"$PY" "$SKILL_DIR/build.py" <spec.json>`. It cuts the stretch, cuts the speaker out (about 0.1 s per frame), measures where the head is, renders with HyperFrames and writes `<out>.sheet.jpg`.
@@ -51,14 +51,15 @@ PY="$KIT/.venv/bin/python"; [ -x "$PY" ] || bash "$KIT/setup.sh" --cutout
 ```
 - `color`: `lime` (default, #D4FF3A), `blue`, `gold`, `orange`, `red`, `sage`, or any `"#RRGGBB"`.
 - `phrases` (optional): `word` is the giant word as shown, `at` the spoken word it lands on (default: `word`), `lead` the words typed above it. The lead is matched to the words said right before `at` and typed as they are spoken, so it must be those words. `end` (optional) is when the word leaves; by default when the next phrase starts, at most 3 s.
-- Without `phrases`: the transcript is cut into chunks at punctuation (3 to 7 words, about a second or more). The longest meaningful word of each chunk (stopwords skipped, numbers count) becomes the giant word and up to 3 words before it the lead.
+- Without `phrases`: at most one giant word per 1.8 s (a phrase that would start sooner is skipped, its words run as small low words). The transcript is cut by sentence (a sentence of more than 7 words is split into balanced parts). The longest meaningful word of each chunk (stopwords skipped, numbers count) becomes the giant word and up to 3 words before it the lead.
 - Every word that is neither a lead nor a giant word shows small and white at y 1380, one or two at a time.
 - `whip`: `true` (a whip-blur at every second phrase change), `false`, or a list of phrase indexes (0-based) to whip before.
+- `shrink` (default 1): below 1 the speaker is scaled down, anchored bottom-centre, its edges feathered into a blurred, enlarged copy of the clip that fills the frame, which leaves room above the head for the word. Use 0.65 to 0.8 when the head touches the top of the frame (a tight crop).
 - Placement, measured from the cutout unless set: `head_top` (y of the top of the head), `word_y` (centre of the giant word), `word_x` (centre, kept within 380 to 700), `size` (largest font size, 250; shorter words use it, long ones shrink to fit 940 px).
 
 ## Taste
 - The giant word is ONE word. Pick the one that carries the meaning: a noun, a verb, a number. Not "that" or "really".
 - Keep the accent to one colour. Lime on dark or neutral footage, gold on cool footage; avoid a colour that matches the wall behind the speaker.
-- The head is meant to cover part of the word, not all of it. With a tight crop the head fills the width and hides the word: lift it with `word_y`, or use footage where the head sits in the middle of the frame.
+- The head is meant to cover part of the word, not all of it. With a tight crop the head fills the width and hides the word: set `shrink` (0.65 to 0.8) or use footage where the head sits lower in the frame.
 - Never invent text. Every word shown, big or small, is a word the speaker says, at the moment they say it.
 - Fewer, stronger giant words beat one on every phrase: give `phrases` for 4 to 6 key words and let the rest run as small words.
