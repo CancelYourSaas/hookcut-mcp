@@ -29,6 +29,13 @@
     "access": "public"
   },
   "homepage": "https://cancelyoursaas.com/mcp/hookcut-mcp",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CancelYourSaas/hookcut-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CancelYourSaas/hookcut-mcp/issues"
+  },
   "keywords": [
     "mcp",
     "model-context-protocol",
