@@ -1,5 +1,7 @@
 # hookcut-mcp
 
+[![hookcut-mcp MCP server](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp/badges/score.svg)](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp)
+
 **Your AI picks the moments. Hookcut cuts the shorts.**
 
 hookcut-mcp is an MCP server that turns long videos (podcasts, interviews, talks, streams, product demos) into
@@ -176,6 +178,10 @@ These are known shortcuts, each marked with a `ponytail:` comment in the code:
 - Dissolves are not detected as cuts, only hard cuts are.
 - Color emoji are not supported by libass.
 - No publishing or scheduling. Outputs are local files.
+
+## Try it on Glama
+
+[hookcut-mcp on Glama](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp) lists every tool this server exposes with its quality score, and you can test it online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
 
 ## License
 
