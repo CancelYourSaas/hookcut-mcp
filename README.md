@@ -176,3 +176,9 @@ These are known shortcuts, each marked with a `ponytail:` comment in the code:
 - Dissolves are not detected as cuts, only hard cuts are.
 - Color emoji are not supported by libass.
 - No publishing or scheduling. Outputs are local files.
+
+## License
+
+[MIT](LICENSE). Free to use, change and share.
+
+The bundled fonts in `hookcut/fonts/` are under the SIL Open Font License 1.1; their copyright notices are in the OFL files next to them.

@@ -1,6 +1,6 @@
 {
   "name": "@cancelyoursaas/hookcut-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server that turns long videos into branded, captioned vertical shorts. Your AI picks the moments.",
   "license": "MIT",
   "bin": {
