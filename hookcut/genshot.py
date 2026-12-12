@@ -58,16 +58,8 @@ PRESETS: dict[str, dict] = {
 
 def _key() -> str:
     k = os.environ.get("FAL_KEY", "").strip()
-    if not k:  # ponytail: one hardcoded vault row; make it configurable if a second key source shows up
-        try:
-            p = subprocess.run(["saas-passwords", "get", "hookcut-mcp", "fal.ai API key"], capture_output=True,
-                               text=True, timeout=60)
-            m = re.search(r"^password:\s*(\S+)\s*$", p.stdout, re.M) if p.returncode == 0 else None
-            k = m.group(1) if m else ""
-        except (OSError, subprocess.TimeoutExpired):
-            k = ""
     if k and re.search(r"\s", k):
-        raise RuntimeError("the fal.ai key contains whitespace; check FAL_KEY / the saas-passwords row")
+        raise RuntimeError("the fal.ai key contains whitespace; check FAL_KEY")
     if not k:
         raise RuntimeError("FAL_KEY is not set: export FAL_KEY=<your fal.ai API key> (https://fal.ai/dashboard/keys)")
     return k

@@ -1,6 +1,6 @@
 {
   "name": "@cancelyoursaas/hookcut-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "mcpName": "io.github.CancelYourSaas/hookcut-mcp",
   "description": "MCP server that turns long videos into branded, captioned vertical shorts. Your AI picks the moments.",
   "license": "MIT",

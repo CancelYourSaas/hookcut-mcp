@@ -144,10 +144,8 @@ def test_frame_from_video(tmp_path):
         assert (s["width"], s["height"]) == (1080, 1920)
 
 
-def test_key_from_vault_takes_only_the_password_line(monkeypatch):
-    import subprocess as sp
+def test_key_requires_fal_key_env(monkeypatch):
     from hookcut import genshot
     monkeypatch.delenv("FAL_KEY", raising=False)
-    out = "service: fal.ai API key\nurl: https://fal.ai\nusername: me\npassword: abc123:def456\notp: \nnotes: x\n"
-    monkeypatch.setattr(genshot.subprocess, "run", lambda *a, **k: sp.CompletedProcess(a, 0, out, ""))
-    assert genshot._key() == "abc123:def456"
+    with pytest.raises(RuntimeError, match="FAL_KEY"):
+        genshot._key()

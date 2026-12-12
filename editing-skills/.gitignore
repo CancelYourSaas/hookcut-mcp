@@ -1,6 +1,6 @@
-kit/.venv/
-kit/vendor/
-kit/models/
+kit/.venv
+kit/vendor
+kit/models
 __pycache__/
 .work/
 *.transcript.json
