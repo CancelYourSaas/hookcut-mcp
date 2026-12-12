@@ -181,7 +181,7 @@ These are known shortcuts, each marked with a `ponytail:` comment in the code:
 
 ## Install as a Claude plugin
 
-The `plugin/` folder is a Claude plugin bundle (`plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`). Installing it registers this server as `hookcut`, started with `npx -y @cancelyoursaas/hookcut-mcp@0.1.2`. The version is pinned to the release the plugin was published with. It needs uv and ffmpeg with libass on PATH (see Install). It also adds the six `hookcut-*` skills, copied into `plugin/skills/`; `skills/` above stays the source for the npm package and for symlinking.
+The `plugin/` folder is a Claude plugin bundle (`plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`). Installing it registers this server as `hookcut`, started with `npx -y @cancelyoursaas/hookcut-mcp@0.1.3`. The version is pinned to the release the plugin was published with. It needs uv and ffmpeg with libass on PATH (see Install). It also adds the six `hookcut-*` skills, copied into `plugin/skills/`; `skills/` above stays the source for the npm package and for symlinking.
 
 The plugin folder is not part of the npm package and adds no hooks, commands or settings of its own.
 

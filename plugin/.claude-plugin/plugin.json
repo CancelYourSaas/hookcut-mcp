@@ -1,6 +1,6 @@
 {
   "name": "hookcut-mcp",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Turn long videos (podcasts, interviews, talks, streams) into branded, captioned vertical shorts. The agent reads the word-timed transcript, picks and scores the moments, and the clips render on your own computer.",
   "author": {
     "name": "CancelYourSaaS",
