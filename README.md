@@ -179,6 +179,14 @@ These are known shortcuts, each marked with a `ponytail:` comment in the code:
 - Color emoji are not supported by libass.
 - No publishing or scheduling. Outputs are local files.
 
+## Install as a Claude plugin
+
+The `plugin/` folder is a Claude plugin bundle (`plugin/.claude-plugin/plugin.json` and `plugin/.mcp.json`). Installing it registers this server as `hookcut`, started with `npx -y @cancelyoursaas/hookcut-mcp@0.1.2`. The version is pinned to the release the plugin was published with. It needs uv and ffmpeg with libass on PATH (see Install). It also adds the six `hookcut-*` skills, copied into `plugin/skills/`; `skills/` above stays the source for the npm package and for symlinking.
+
+The plugin folder is not part of the npm package and adds no hooks, commands or settings of its own.
+
+What it runs and contacts. The plugin runs the npm package above; on first start uv installs the Python dependencies from PyPI, and faster-whisper downloads its Whisper model from Hugging Face on first use. Ingest, transcription, reframing and rendering are local, and transcripts, source copies and brand kits are kept under `~/.hookcut` (`HOOKCUT_HOME`), with clips written to `~/hookcut` (`HOOKCUT_OUTPUT_DIR`). Network use beyond that is triggered by a tool call: `ingest` with a URL runs your local `yt-dlp` against that URL; `generate_shot` (paid, needs `FAL_KEY` in your environment) sends one frame of your video and a prompt to fal.ai; cut-out effects download the Robust Video Matting model from GitHub the first time; `hf_catalog` runs `npx hyperframes@0.8.34`. The motion-graphics layer runs scripts from `~/claude-editing-skills` when that folder exists. Nothing is published and the server has no telemetry.
+
 ## Try it on Glama
 
 [hookcut-mcp on Glama](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp) lists every tool this server exposes with its quality score, and you can test it online in the [MCP Inspector](https://glama.ai/mcp/inspector) before installing.
