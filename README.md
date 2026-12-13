@@ -1,5 +1,7 @@
 # hookcut-mcp
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-cancelyoursaas-hookcut-mcp-3917c465/badge.svg)](https://www.tensorblock.co/mcp/servers/github-cancelyoursaas-hookcut-mcp-3917c465)
+
 [![hookcut-mcp MCP server](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp/badges/score.svg)](https://glama.ai/mcp/servers/CancelYourSaas/hookcut-mcp)
 
 **Your AI picks the moments. Hookcut cuts the shorts.**
